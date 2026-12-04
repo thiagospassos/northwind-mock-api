@@ -5,7 +5,8 @@
   "author": "Thiago Passos <thiago@passos.com.au>",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "jsonwebtoken": "^8.4.0",
@@ -14,6 +15,7 @@
     "body-parser": "1.18.3"
   },
   "devDependencies": {
-    "json-server": "0.14.2"
+    "json-server": "0.14.2",
+    "supertest": "^7.3.2"
   }
 }

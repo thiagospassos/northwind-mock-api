@@ -3,9 +3,12 @@ const bodyParser = require('body-parser')
 const jsonServer = require('json-server')
 const jwt = require('jsonwebtoken')
 
+// DB_FILE lets tests point the API at a temporary copy of db.json
+const dbFile = process.env.DB_FILE || './db.json'
+
 const server = jsonServer.create()
-const router = jsonServer.router('./db.json')
-const db = JSON.parse(fs.readFileSync('./db.json', 'UTF-8'))
+const router = jsonServer.router(dbFile)
+const db = JSON.parse(fs.readFileSync(dbFile, 'UTF-8'))
 const userdb = JSON.parse(fs.readFileSync('./users.json', 'UTF-8'))
 server.use(jsonServer.defaults())
 server.use(bodyParser.urlencoded({ extended: true }))
@@ -17,11 +20,9 @@ function createToken(payload) {
     return jwt.sign(payload, SECRET_KEY, { expiresIn })
 }
 
-// Verify the token
+// Verify the token (throws if the token is invalid or expired)
 function verifyToken(token) {
-    return jwt.verify(token, SECRET_KEY, (err, decode) =>
-        decode !== undefined ? decode : err
-    )
+    return jwt.verify(token, SECRET_KEY)
 }
 
 // Check if the user exists in database
@@ -143,17 +144,21 @@ server.use(/^(?!\/auth).*$/, (req, res, next) => {
 })
 server.use(router)
 
-server.listen(80, () => {
-    console.log('Run Auth API Server')
-})
+module.exports = server
 
-server.listen(443, () => {
-    console.log('Run Auth API Server')
-})
+if (require.main === module) {
+    server.listen(80, () => {
+        console.log('Run Auth API Server')
+    })
 
-const port = process.env.PORT || 3000
-const host = process.env.HOST || '127.0.0.1'
+    server.listen(443, () => {
+        console.log('Run Auth API Server')
+    })
 
-server.listen(port, host, () => {
-    console.log('Run Auth API Server')
-})
+    const port = process.env.PORT || 3000
+    const host = process.env.HOST || '127.0.0.1'
+
+    server.listen(port, host, () => {
+        console.log('Run Auth API Server')
+    })
+}
