@@ -15,7 +15,6 @@
     "body-parser": "1.18.3"
   },
   "devDependencies": {
-    "json-server": "0.14.2",
     "supertest": "^7.3.2"
   }
 }

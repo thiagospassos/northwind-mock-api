@@ -65,6 +65,15 @@ after(() => {
 
 const auth = req => req.set('Authorization', `Bearer ${token}`)
 
+describe('GET /', () => {
+    // The deploy pipeline smoke-tests `/` without credentials
+    it('serves the home page without authentication', async () => {
+        const res = await request(app).get('/')
+        assert.equal(res.status, 200)
+        assert.match(res.headers['content-type'], /text\/html/)
+    })
+})
+
 describe('POST /auth/login', () => {
     it('returns an access token for valid credentials', async () => {
         const res = await request(app)
